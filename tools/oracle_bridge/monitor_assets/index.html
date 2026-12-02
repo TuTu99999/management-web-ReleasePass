@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ReleasePass · Theo dõi APDU</title><link rel="stylesheet" href="/apdu-monitor/monitor.css"><script src="/apdu-monitor/monitor.js" defer></script></head>
+<body><main>
+<header><p class="eyebrow">RELEASEPASS · ORACLE JAVA CARD</p><h1>Theo dõi APDU</h1><p>Lệnh đi qua bridge tới thẻ và phản hồi thực tế. PIN, hồ sơ và ảnh được che trước khi vào bộ đệm.</p></header>
+<section id="login-panel" class="panel"><h2>Đăng nhập quản trị</h2><p>Dùng tài khoản Admin của ReleasePass. Phiên chỉ lưu trong bộ nhớ trang.</p><form id="login-form"><label>Tài khoản<input id="username" autocomplete="username" value="admin" required></label><label>Mật khẩu<input id="password" type="password" autocomplete="current-password" required></label><button type="submit">Mở màn hình theo dõi</button></form></section>
+<p id="message" role="status" aria-live="polite"></p>
+<section id="monitor" hidden>
+<div class="panel provider"><strong id="provider">Đang đọc nguồn…</strong><span id="reader"></span><span id="connection"></span></div>
+<div class="toolbar"><button id="pause">Tạm dừng hiển thị</button><button id="clear">Xóa khỏi màn hình</button><button id="download">Tải log đã che</button><button id="logout">Đăng xuất</button><label class="check"><input type="checkbox" id="follow" checked>Tự cuộn</label><label class="search">Tìm lệnh / INS / trạng thái<input id="search" placeholder="VD: PIN, 40, 9000"></label></div>
+<p id="summary"></p>
+<div class="panel hint">Mở app/client ở cửa sổ khác, thực hiện kết nối thẻ, xác thực PIN, đọc hồ sơ hoặc ký duyệt. Màn hình này chỉ quan sát, không gửi lệnh tới thẻ. Giữ tối đa 500 lượt gần nhất trong RAM; khởi động lại bridge sẽ xóa bộ đệm.</div>
+<div id="events" aria-label="Các trao đổi APDU"></div>
+<p id="empty" class="panel">Chưa có APDU. Thực hiện thao tác thẻ trong app/client để xem log.</p>
+</section>
+</main></body></html>

@@ -10,6 +10,8 @@ export function hasAnyProjectRole(user: Me, role: Role): boolean {
   return user.active && user.memberships.some((item) => item.role === role)
 }
 
+export const canUseApproverTools = (user: Me) => hasAnyProjectRole(user, 'APPROVER')
+
 export const canReadProject = (user: Me, projectId: string) =>
   user.active && (user.is_admin || user.memberships.some((item) => item.project_id === projectId))
 export const canUploadArtifact = (user: Me, projectId: string) => hasProjectRole(user, projectId, 'DEVELOPER')

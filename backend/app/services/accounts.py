@@ -1,3 +1,6 @@
+import hashlib
+import hmac
+import re
 from secrets import token_urlsafe
 from time import time
 
@@ -19,6 +22,19 @@ passwords = PasswordHasher()
 dummy_hash = passwords.hash(token_urlsafe(32))
 LOGIN_WINDOW = 900
 LOGIN_LIMIT = 5
+
+
+def verify_password(encoded: str, password: str) -> bool:
+    if re.fullmatch(r"[0-9a-f]{32}:[0-9a-f]{64}", encoded):
+        salt, expected = encoded.split(":")
+        actual = hashlib.scrypt(
+            password.encode(), salt=bytes.fromhex(salt), n=16384, r=8, p=1, dklen=32
+        )
+        return hmac.compare_digest(actual, bytes.fromhex(expected))
+    try:
+        return bool(passwords.verify(encoded, password))
+    except VerificationError:
+        return False
 
 
 def audit(
@@ -67,19 +83,17 @@ def login(db: Session, request: Request, body: Credentials) -> LoginResult:
             headers={"Retry-After": str(attempt.window_started_at + LOGIN_WINDOW - now)},
         )
     user = db.scalar(select(User).where(User.username == body.username).with_for_update())
-    try:
-        passwords.verify(
-            user.password_hash if user else dummy_hash, body.password.get_secret_value()
-        )
-        valid = True
-    except VerificationError:
-        valid = False
+    valid = verify_password(
+        user.password_hash if user else dummy_hash, body.password.get_secret_value()
+    )
     if user is None or not user.active or not valid:
         attempt.failures += 1
         audit(db, request, "anonymous", "auth.login_failed", "user", user.id if user else "unknown")
         db.commit()
         raise auth_invalid()
     db.delete(attempt)
+    if not user.password_hash.startswith("$argon2"):
+        user.password_hash = passwords.hash(body.password.get_secret_value())
     settings: Settings = request.app.state.settings
     token = token_urlsafe(32)
     session = LoginSession(

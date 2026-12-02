@@ -110,7 +110,7 @@ switch ($Command) {
             $exists = Invoke-Psql 'postgres' "SELECT 1 FROM pg_database WHERE datname = '$db'"
             if (-not $exists) { Invoke-Psql 'postgres' "CREATE DATABASE $db" | Out-Null; Write-Host "Created database $db" }
         }
-        & $PSCommandPath url -Port $Port
+        & $PSCommandPath url -Port $Port -PgBin $bin -DataDir $DataDir
     }
     'start' { Start-Db }
     'stop' {

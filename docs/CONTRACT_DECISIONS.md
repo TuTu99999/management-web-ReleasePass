@@ -1,5 +1,17 @@
 # Quyết định hợp đồng ReleasePass
 
+## Monitor và phân nhóm theo role — 02/12/2026
+
+Theo yêu cầu người dùng, thêm công cụ chẩn đoán tại bridge `/apdu-monitor`, tách khỏi React. API monitor chỉ đọc dành cho Admin, xác thực bằng backend và từ chối origin khác. Login/logout chuyển tới backend, token ở RAM trình duyệt; không có raw APDU API. Buffer RAM 500 lượt chứa bản che PIN/cá nhân hóa/hồ sơ/ảnh ngay tại transport; không giữ raw payload nhạy cảm hoặc chuỗi exception. Lệnh, byte phản hồi, status và timing lấy từ PC/SC/SDK thực tế. Contract nghiệp vụ backend không thay đổi, API chẩn đoán không xuất vào OpenAPI công khai. Menu React chia nhóm quản trị/theo dõi/nghiệp vụ theo membership, guard URL công cụ Approver; Admin không được suy ra role nghiệp vụ. Không tự cấp/thu hồi role dữ liệu thật để làm menu giống mong muốn. Chi tiết `APDU_MONITOR.md`.
+
+## Đồng bộ nguồn và PC/SC — 02/12/2026
+
+User yêu cầu kết nối toàn bộ dữ liệu/thẻ gốc với backend mới. Chọn DB mới riêng `releasepass_original`, giữ UUID, hồ sơ, APK, khóa và chữ ký nguồn; lưu thêm mọi hàng nguồn dưới AES-GCM để không mất trường chưa có model tương ứng. Không cộng số dư giữa hai thẻ hoặc phục hồi phiên ký cũ. Mật khẩu scrypt được kiểm tra đúng tham số nguồn và nâng Argon2 khi đăng nhập. Ba environment trùng tên thêm hậu tố ID, giữ nguyên ID/liên kết. Deployment PREPARED hủy và STARTED thành UNKNOWN khi chuyển đổi, bản gốc giữ mã hóa. Bridge dùng PC/SC tới NVM gốc, không `--create`/seed/bootstrap ở chế độ cutover. Các trường văn bản nhạy cảm dùng AES-GCM AAD theo cột; evidence/record dùng AAD theo định danh. ID/status/index cần truy vấn không mã hóa. Khóa DB và bản xuất dùng DPAPI theo Windows user. Backup 21h giữ cả DB mới/NVM/CAP/config/runner journal, mã hóa D/E và restore DB thử. Xem `ORIGINAL_SYNC.md`; lịch sử kết luận về demo socket riêng bên dưới không còn là cấu hình chính.
+
+## Tích hợp Oracle V3 — đang triển khai, 01/12/2026
+
+Giao thức byte của applet V3 là điểm chuẩn cho nhánh Oracle. API web/simulator hiện hành được giữ, namespace `/oracle` đã nối với bridge. Không biến đổi chữ ký V3 sang JSON và không đưa PIN/private key thẻ vào backend. Authority P-256 cấu hình riêng, public key khớp trust anchor CAP; không suy ra từ AUDIT_KEY. Payload Oracle mã hóa AES-GCM với AAD theo record, migration 0013. Complete native nhận raw receipt và dùng cùng chữ ký để xác minh quyết định/counter/số dư; signed ACK chỉ được trả sau commit archive. Các thao tác giao thức nội bộ dùng challenge/session/nonce/counter và replay proof; complete approval tiếp tục dùng Idempotency-Key của API nghiệp vụ. Runner report thêm UNKNOWN để không đánh dấu thất bại/cài lại khi chưa biết kết quả. OpenAPI và TypeScript đã sinh lại. Demo tích hợp dùng SDK socket tới Oracle VM/NVM riêng, không thay reader PC/SC đang chạy demo cũ. Docker Desktop thoát mã 1 nên theo RUN_WITHOUT_DOCKER.md dùng PostgreSQL 17.11 sẵn có tại cổng 55433, data trong `.runtime` của repo; không sửa service PostgreSQL cũ. Chi tiết và giới hạn kiểm thử ở `docs/ORACLE_INTEGRATION.md`.
+
 ## 7. Quyết định thiết kế đã chốt (ghi lại nguyên văn vào CONTRACT_DECISIONS.md ở phase B0)
 
 Các điểm sau tài liệu gốc không định nghĩa; dùng đúng như dưới đây để web, `card_sim`, `runner_sim` khớp nhau. Khi có applet/bridge thật, đây là chỗ phải đối chiếu lại.

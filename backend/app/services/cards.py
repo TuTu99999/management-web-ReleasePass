@@ -7,6 +7,7 @@ from app.errors import ApiError, ErrorCode
 from app.models.accounts import Membership, Role, User
 from app.models.approvals import Challenge
 from app.models.cards import Card, CardCounterUse, CardKey, CardStatus, Receipt
+from app.models.oracle import OracleCard, OracleReceipt
 from app.schemas.cards import CardView, ExpiryStatus
 from app.security.permissions import hidden_resource
 
@@ -92,6 +93,13 @@ def require_next_counter(card: Card, proposed: str) -> None:
 
 
 def require_receipt_space(db: Session, card: Card) -> None:
+    if db.get(OracleCard, card.id) is not None:
+        count = db.scalar(select(func.count()).select_from(OracleReceipt).where(
+            OracleReceipt.card_id == card.id, OracleReceipt.archived_at.is_(None)
+        )) or 0
+        if count >= 32:
+            raise ApiError(409, ErrorCode.INVALID_STATE, "Archive the native receipt batch first.")
+        return
     archived = exists().where(
         Receipt.card_id == Challenge.card_id,
         Receipt.sign_counter == Challenge.accepted_counter,

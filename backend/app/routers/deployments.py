@@ -27,6 +27,8 @@ from app.schemas.deployments import (
     DeploymentView,
     DeviceDeployments,
     History,
+    NativeEvidence,
+    NativeTarget,
     PrepareGroupInput,
     PrepareInput,
     ReportInput,
@@ -242,8 +244,15 @@ def mark_unknown(
 
 
 @router.get("/runner/jobs/{deployment_id}/bundle")
-def runner_bundle(db: Database, runner: RunnerIdentity, deployment_id: str) -> Bundle:
-    job, _ = runner_job(db, runner, deployment_id)
+def runner_bundle(
+    db: Database,
+    runner: RunnerIdentity,
+    request: Request,
+    deployment_id: str,
+) -> Bundle:
+    from app.services.oracle_decisions import approval_evidence
+
+    job, device = runner_job(db, runner, deployment_id)
     if job.status != DeploymentStatus.PREPARED:
         raise ApiError(409, ErrorCode.INVALID_STATE, "Deployment cannot issue a bundle.")
     release = db.get_one(ReleaseRequest, job.request_id)
@@ -251,6 +260,16 @@ def runner_bundle(db: Database, runner: RunnerIdentity, deployment_id: str) -> B
     group = db.get(ApprovalGroup, job.approval_group_id) if job.approval_group_id else None
     approval = db.get(Approval, job.approval_id) if job.approval_id else None
     members = group_approvals(db, group) if group else []
+    proofs = []
+    for member in members if group else ([approval] if approval else []):
+        evidence = approval_evidence(db, settings_for(request), member)
+        if evidence:
+            proofs.append(NativeEvidence(approval_id=member.id, **evidence))
+    current = current_deployment(db, device.id)
+    previous = None
+    if current:
+        previous_release = db.get_one(ReleaseRequest, current.request_id)
+        previous = db.get_one(Artifact, previous_release.artifact_id)
     return Bundle(
         approval=approval_view(db, approval, release) if approval else None,
         approval_group=group_view(db, group, release) if group else None,
@@ -259,6 +278,21 @@ def runner_bundle(db: Database, runner: RunnerIdentity, deployment_id: str) -> B
         package_name=artifact.package_name,
         version_code=artifact.version_code,
         certificate_sha256=artifact.certificate_sha256,
+        native_evidence=proofs,
+        native_target=NativeTarget(
+            deployment_id=job.id,
+            request_id=release.id,
+            revision=release.revision,
+            project_id=release.project_id,
+            environment_id=release.environment_id,
+            device_id=device.id,
+            serial=device.serial,
+            action=release.action.value,
+            expected_current_sha256=previous.sha256 if previous else None,
+            expected_current_version=previous.version_code if previous else None,
+        )
+        if proofs
+        else None,
     )
 
 
@@ -399,8 +433,8 @@ def runner_report(
         job.installed_sha256 = digest
         job.observed_version_code = body.observed_version_code
         job.reason = body.message or None
-        job.finished_at = int(time())
-        runner.last_seen_at = job.finished_at
+        job.finished_at = None if job.status == DeploymentStatus.UNKNOWN else int(time())
+        runner.last_seen_at = int(time())
         audit(
             db,
             request,

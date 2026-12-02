@@ -33,10 +33,23 @@ for (const user of users) {
     await page.goto('/')
     await login(page, user.name)
     await expect(page.getByRole('heading', { name: 'Tổng quan' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Cảnh báo thẻ của tôi', exact: true })).toHaveCount(user.approver ? 1 : 0)
     const nav = page.getByRole('navigation', { name: 'Điều hướng chính' })
     await expect(nav.getByRole('link', { name: 'Người dùng' })).toHaveCount(user.admin ? 1 : 0)
     await expect(nav.getByRole('link', { name: 'Hàng chờ duyệt' })).toHaveCount(user.approver ? 1 : 0)
+    for (const name of ['Thẻ của tôi', 'Biên nhận đã lưu', 'Hạn mức ký']) {
+      await expect(nav.getByRole('link', { name, exact: true })).toHaveCount(user.approver ? 1 : 0)
+    }
+    if (user.name === 'admin' || user.name === 'aud1') {
+      await expect(nav.getByText('Nghiệp vụ theo vai trò', { exact: true })).toHaveCount(0)
+      await expect(nav.getByText('Theo dõi hệ thống', { exact: true })).toBeVisible()
+    }
     await expect(page.getByLabel('Dự án').locator('option')).toHaveCount(user.allProjects ? 2 : 1)
+
+    for (const [path, heading] of [['/my-card', 'Thẻ của tôi'], ['/my-receipts', 'Biên nhận đã lưu'], ['/my-quota', 'Hạn mức ký']]) {
+      await page.evaluate(path => { history.pushState(null, '', path); dispatchEvent(new PopStateEvent('popstate')) }, path)
+      await expect(page.getByRole('heading', { name: user.approver ? heading : forbidden, exact: true })).toBeVisible()
+    }
 
     await page.evaluate(() => history.pushState(null, '', '/admin/users'))
     await page.evaluate(() => dispatchEvent(new PopStateEvent('popstate')))
@@ -63,7 +76,8 @@ test('switches project and shows only the signed-in owner’s card notices', asy
   await expect(page).toHaveURL(/\/login$/)
 
   await login(page, 'admin')
-  await expect(page.getByText('Hiện không có cảnh báo thẻ.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Cảnh báo thẻ của tôi', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('navigation', { name: 'Điều hướng chính' }).getByText('Quản trị', { exact: true })).toBeVisible()
   await page.getByLabel('Dự án').selectOption({ label: 'P2-Other' })
   await expect(page.getByText('Chưa có lượt triển khai')).toBeVisible()
   await expect(page.getByRole('region', { name: 'Yêu cầu phát hành' }).getByText('0', { exact: true })).toHaveCount(6)

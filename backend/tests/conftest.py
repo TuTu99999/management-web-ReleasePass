@@ -20,6 +20,7 @@ def database() -> Iterator[tuple[Settings, Engine]]:
     admin_engine = create_engine(url, hide_parameters=True)
     test_url = url.update_query_dict({"options": f"-csearch_path={schema}"})
     test_engine = create_engine(test_url, hide_parameters=True)
+    test_engine.dialect.releasepass_field_key = bytes.fromhex("a5" * 32)
     try:
         with admin_engine.begin() as conn:
             conn.execute(text(f'CREATE SCHEMA "{schema}"'))

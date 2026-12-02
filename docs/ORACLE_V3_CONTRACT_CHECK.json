@@ -1,0 +1,50 @@
+{
+  "scope": "Static source/OpenAPI and isolated ECC contract checks; not HTTP/DB/native E2E",
+  "python_files_parsed": 72,
+  "router_operations_missing_from_export": [],
+  "critical_current_operations_missing": [
+    "POST /cards/{card_id}/auth-challenges",
+    "POST /card-auth-challenges/{challenge_id}/complete",
+    "GET /cards/{card_id}/access",
+    "POST /cards/{card_id}/operation-grants",
+    "POST /cards/{card_id}/pin-state-challenges",
+    "POST /cards/{card_id}/key-rotations",
+    "POST /quota-grants/{grant_id}/claim-challenges",
+    "POST /cards/{card_id}/quota-receipts",
+    "POST /signing-challenges/{challenge_id}/card-ticket",
+    "GET /runner/jobs/{job_id}"
+  ],
+  "login_response_current": [
+    "access_token",
+    "expires_at",
+    "token_type"
+  ],
+  "login_response_reviewed": [
+    "expires_at",
+    "token"
+  ],
+  "enrollment_response_reviewed": [
+    "card_id",
+    "expires_at",
+    "id",
+    "nonce",
+    "user_id"
+  ],
+  "complete_request_reviewed": [
+    "quota_receipt",
+    "sign_counter",
+    "signature_hex"
+  ],
+  "json_descriptor_rejected_by_v3_decoder": true,
+  "v3_signature_rejected_for_reviewed_signing_message": true,
+  "v3_control_signature_verified": true,
+  "signing_message_bytes": {
+    "v3": 609,
+    "reviewed": 40
+  },
+  "photo_limit_bytes": {
+    "card_v3": 32000,
+    "reviewed_backend": 32768
+  },
+  "compatible_without_integration_changes": false
+}

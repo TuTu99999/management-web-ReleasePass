@@ -1,11 +1,12 @@
 from enum import StrEnum
 
-from sqlalchemy import BigInteger, Enum, ForeignKey, String, Text, text
+from sqlalchemy import BigInteger, Enum, ForeignKey, String, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.accounts import new_id
 from app.models.foundation import Base
+from app.security.fields import EncryptedText
 
 
 class ReleaseAction(StrEnum):
@@ -44,7 +45,7 @@ class ReleaseRequest(Base):
     approver_ids: Mapped[list[str] | None] = mapped_column(JSONB(none_as_null=True))
     approval_round_invalidated: Mapped[bool] = mapped_column(server_default=text("false"))
     requester_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
-    reason: Mapped[str] = mapped_column(Text)
+    reason: Mapped[str] = mapped_column(EncryptedText("release_requests.reason"))
     action: Mapped[ReleaseAction] = mapped_column(Enum(ReleaseAction, name="release_action"))
     status: Mapped[RequestStatus] = mapped_column(Enum(RequestStatus, name="request_status"))
     revision: Mapped[int]
@@ -69,7 +70,7 @@ class RequestEvent(Base):
         Enum(RequestStatus, name="request_status")
     )
     status: Mapped[RequestStatus] = mapped_column(Enum(RequestStatus, name="request_status"))
-    reason: Mapped[str | None] = mapped_column(Text)
+    reason: Mapped[str | None] = mapped_column(EncryptedText("request_events.reason"))
     created_at: Mapped[int] = mapped_column(BigInteger)
 
 
@@ -92,7 +93,7 @@ class Deployment(Base):
     )
     installed_sha256: Mapped[str | None] = mapped_column(String(64))
     observed_version_code: Mapped[str | None] = mapped_column(String(20))
-    reason: Mapped[str | None] = mapped_column(Text)
+    reason: Mapped[str | None] = mapped_column(EncryptedText("deployments.reason"))
     prepared_at: Mapped[int] = mapped_column(BigInteger)
     started_at: Mapped[int | None] = mapped_column(BigInteger)
     finished_at: Mapped[int | None] = mapped_column(BigInteger)

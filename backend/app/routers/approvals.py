@@ -11,6 +11,7 @@ from app.errors import ApiError, ErrorCode
 from app.models.accounts import User
 from app.models.approvals import Approval, ApprovalStatus, Challenge, Decision
 from app.models.inventory import Artifact
+from app.models.oracle import OracleDecision
 from app.models.release_controls import ApprovalGroup, GroupStatus
 from app.models.releases import ReleaseRequest, RequestStatus
 from app.routers.accounts import project_or_404
@@ -33,6 +34,7 @@ from app.security.card_signatures import (
 )
 from app.security.permissions import hidden_resource
 from app.security.tokens import Admin, Authenticated, Database
+from app.services import oracle_decisions
 from app.services.accounts import audit
 from app.services.approvals import approval_view, revoke
 from app.services.cards import (
@@ -134,6 +136,7 @@ def challenge_for(
         revocation_reason=reason,
     )
     db.add(row)
+    oracle_decisions.attach(db, request.app.state.settings, row, card, release, art, group)
     audit(
         db,
         request,
@@ -328,19 +331,42 @@ def complete_challenge(
         db.refresh(card, with_for_update=True)
         signing_key = require_active_card(db, card)
         check_version(signing_key.key_version, challenge.key_version)
-        require_receipt_space(db, card)
-        if approval is None:
-            require_quota(db, card)
-        require_next_counter(card, body.sign_counter)
-        digest = sha256(canonical_bytes(challenge.descriptor)).digest()
-        if digest.hex() != challenge.descriptor_hash:
-            raise ApiError(409, ErrorCode.INVALID_STATE, "Challenge descriptor integrity failed.")
-        verify_card_signature(
-            signing_key.public_key_hex,
-            body.signature_hex,
-            signed_counter_message(digest, body.sign_counter),
-        )
-        if approval is None:
+        native = db.get(OracleDecision, challenge.id)
+        if native is None:
+            require_receipt_space(db, card)
+            if approval is None:
+                require_quota(db, card)
+        if native is not None:
+            if body.receipt_hex is None or body.quota_receipt is not None:
+                raise ApiError(422, ErrorCode.VALIDATION_ERROR, "Raw V3 receipt required.")
+            raw = bytes.fromhex(body.receipt_hex)
+            try:
+                parsed = oracle_decisions.v3.receipt(raw)
+            except (ValueError, KeyError) as exc:
+                raise ApiError(422, ErrorCode.VALIDATION_ERROR, "Malformed V3 receipt.") from exc
+            if (
+                raw[0] != 3
+                or parsed["details"]["challenge_id"] != challenge.id
+                or str(parsed["counter"]) != body.sign_counter
+                or parsed["signature"].hex() != body.signature_hex.lower()
+            ):
+                raise ApiError(409, ErrorCode.INVALID_STATE, "Receipt/proof mismatch.")
+            oracle_decisions.record_receipt(db, request.app.state.settings, card, raw)
+        else:
+            if body.receipt_hex is not None:
+                raise ApiError(422, ErrorCode.VALIDATION_ERROR, "Not an Oracle decision.")
+            require_next_counter(card, body.sign_counter)
+            digest = sha256(canonical_bytes(challenge.descriptor)).digest()
+            if digest.hex() != challenge.descriptor_hash:
+                raise ApiError(
+                    409, ErrorCode.INVALID_STATE, "Challenge descriptor integrity failed."
+                )
+            verify_card_signature(
+                signing_key.public_key_hex,
+                body.signature_hex,
+                signed_counter_message(digest, body.sign_counter),
+            )
+        if approval is None and native is None:
             receipt = body.quota_receipt
             if receipt is None or receipt.sign_counter != body.sign_counter:
                 raise ApiError(
@@ -356,11 +382,11 @@ def complete_challenge(
                 transaction.transaction_id,
                 release.project_id,
             )
-        elif body.quota_receipt is not None:
+        elif approval is not None and body.quota_receipt is not None:
             raise ApiError(
                 422, ErrorCode.VALIDATION_ERROR, "Revocation does not use a quota receipt."
             )
-        if approval is not None:
+        if approval is not None and native is None:
             record_counter(db, card, body.sign_counter, "approval.revoke", challenge.id)
         card.version += 1
         challenge.completed_at = now
@@ -373,6 +399,7 @@ def complete_challenge(
             return json_response(RevocationView.model_validate(revocation))
         settings: Settings = request.app.state.settings
         approval = Approval(
+            **({"id": native.approval_id} if native is not None else {}),
             request_id=release.id,
             group_id=group.id if group else None,
             revision=release.revision,
@@ -385,7 +412,15 @@ def complete_challenge(
             signature_hex=body.signature_hex.lower(),
             status=ApprovalStatus.ISSUED,
             issued_at=now,
-            expires_at=now + settings.approval_ttl_seconds,
+            expires_at=(
+                oracle_decisions.v3.decode_descriptor(
+                    bytes.fromhex(
+                        oracle_decisions.decision_data(db, settings, challenge.id)["descriptor_hex"]
+                    )
+                )["expires_at"]
+                if native is not None
+                else now + settings.approval_ttl_seconds
+            ),
         )
         db.add(approval)
         db.flush()

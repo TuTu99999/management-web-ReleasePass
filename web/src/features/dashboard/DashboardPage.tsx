@@ -3,7 +3,7 @@ import { Activity, ClipboardCheck, FilePlus2, FileText, PackagePlus, ShieldAlert
 import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { cardsApi, projectsApi } from '@/api/endpoints/phase-one'
-import { canCreateRequest, canUploadArtifact, hasProjectRole } from '@/auth/permissions'
+import { canCreateRequest, canUploadArtifact, canUseApproverTools, hasProjectRole } from '@/auth/permissions'
 import { ErrorBanner } from '@/components/ErrorBanner'
 import { StatusBadge } from '@/components/ReadUI'
 import { formatEpochSeconds } from '@/lib/format'
@@ -37,6 +37,7 @@ export function DashboardPage() {
   const { user, project } = useOutletContext<Workspace>()
   const id = project?.id ?? ''
   const [range, setRange] = useState<7 | 30>(30)
+  const showCardNotices = canUseApproverTools(user)
   const requests = useQuery({
     queryKey: ['release-requests', id],
     queryFn: ({ signal }) => projectsApi.requests(id, signal),
@@ -50,10 +51,12 @@ export function DashboardPage() {
   const keys = useQuery({
     queryKey: ['card-notices', 'key'],
     queryFn: ({ signal }) => cardsApi.notices('key', signal),
+    enabled: showCardNotices,
   })
   const pins = useQuery({
     queryKey: ['card-notices', 'pin'],
     queryFn: ({ signal }) => cardsApi.notices('pin', signal),
+    enabled: showCardNotices,
   })
   const notices = (['key', 'pin'] as const).flatMap((kind) =>
     ((kind === 'key' ? keys.data : pins.data) ?? [])
@@ -154,7 +157,7 @@ export function DashboardPage() {
           </section>
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-2 2xl:grid-cols-[minmax(15rem,0.8fr)_minmax(0,1.6fr)_minmax(17rem,1fr)]">
+        <div className={`grid gap-5 lg:grid-cols-2 ${showCardNotices ? '2xl:grid-cols-[minmax(15rem,0.8fr)_minmax(0,1.6fr)_minmax(17rem,1fr)]' : ''}`}>
           <section className="panel flex flex-col gap-3" aria-labelledby="quick-heading">
             <h2 id="quick-heading" className="section-title mb-1">Truy cập nhanh</h2>
             {quick.map(({ to, label, icon: Icon }) => <Link key={to + label} to={to}
@@ -189,19 +192,19 @@ export function DashboardPage() {
             </ul>}
           </section>
 
-          <section className="panel lg:col-span-2 2xl:col-span-1" aria-labelledby="cards-heading">
+          {showCardNotices && <section className="panel lg:col-span-2 2xl:col-span-1" aria-labelledby="cards-heading">
             <h2 id="cards-heading" className="section-title"><ShieldAlert aria-hidden="true" size={20} /> Cảnh báo thẻ của tôi</h2>
             <CardNotices keysPending={keys.isPending || pins.isPending} keysError={keys.error} pinsError={pins.error}
               ready={keys.isSuccess && pins.isSuccess} notices={notices} />
-          </section>
+          </section>}
         </div>
       </> : <>
         <p className="panel text-muted-foreground">Bạn chưa có dự án được phép truy cập.</p>
-        <section className="panel" aria-labelledby="cards-heading">
+        {showCardNotices && <section className="panel" aria-labelledby="cards-heading">
           <h2 id="cards-heading" className="section-title"><ShieldAlert aria-hidden="true" size={20} /> Cảnh báo thẻ của tôi</h2>
           <CardNotices keysPending={keys.isPending || pins.isPending} keysError={keys.error} pinsError={pins.error}
             ready={keys.isSuccess && pins.isSuccess} notices={notices} />
-        </section>
+        </section>}
       </>}
     </div>
   )

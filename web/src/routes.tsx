@@ -14,7 +14,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, Navigate, Route, Routes, useOutletContext, useParams } from 'react-router-dom'
 import { ApiError } from '@/api/client'
 import { projectsApi } from '@/api/endpoints/phase-one'
-import { canManageUsers, canReadProject, hasAnyProjectRole } from '@/auth/permissions'
+import { canManageUsers, canReadProject, canUseApproverTools, hasAnyProjectRole } from '@/auth/permissions'
 import { useSession } from '@/auth/session-context'
 import { useMe } from '@/auth/useMe'
 import { ErrorBanner } from '@/components/ErrorBanner'
@@ -96,7 +96,17 @@ function DeploymentRoute() {
 
 function CardRoute() {
   const { user } = useOutletContext<Workspace>()
-  return <MyCardPage userId={user.id} />
+  return canUseApproverTools(user) ? <MyCardPage userId={user.id} /> : <Forbidden />
+}
+
+function ReceiptsRoute() {
+  const { user } = useOutletContext<Workspace>()
+  return canUseApproverTools(user) ? <MyReceiptsPage /> : <Forbidden />
+}
+
+function ProfileRoute() {
+  const { user } = useOutletContext<Workspace>()
+  return <ProfilePage cardOwner={canUseApproverTools(user)} />
 }
 
 function ControlRoute() {
@@ -117,7 +127,7 @@ function EvidenceRoute({ compare }: { compare?: boolean }) {
 
 function QuotaRoute() {
   const { user } = useOutletContext<Workspace>()
-  return <MyQuotaPage user={user} />
+  return canUseApproverTools(user) ? <MyQuotaPage user={user} /> : <Forbidden />
 }
 
 function AdminPage({ page: Page }: { page: ComponentType<Workspace> }) {
@@ -141,9 +151,9 @@ export function AppRoutes() {
       <Route path="/deployments" element={<DeploymentRoute />} />
       <Route path="/my-quota" element={<QuotaRoute />} />
       <Route path="/admin/quota-grants" element={<AdminPage page={QuotaGrantsPage} />} />
-      <Route path="/my-profile" element={<ProfilePage />} />
+      <Route path="/my-profile" element={<ProfileRoute />} />
       <Route path="/my-card" element={<CardRoute />} />
-      <Route path="/my-receipts" element={<MyReceiptsPage />} />
+      <Route path="/my-receipts" element={<ReceiptsRoute />} />
       <Route path="/admin/projects/:id/release-control" element={<ControlRoute />} />
       <Route path="/admin/users" element={<AdminPage page={UsersPage} />} />
       <Route path="/admin/projects" element={<AdminPage page={ProjectsPage} />} />

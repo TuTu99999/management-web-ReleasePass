@@ -62,7 +62,32 @@ def matches_request(
     return all(approval.descriptor.get(field) == value for field, value in expected.items())
 
 
-def signature_valid(approval: Approval, key: CardKey) -> bool:
+def signature_valid(
+    approval: Approval,
+    key: CardKey,
+    db: Session | None = None,
+    settings: Settings | None = None,
+) -> bool:
+    if db is not None and settings is not None:
+        from app.services.oracle_crypto import verify
+        from app.services.oracle_decisions import approval_evidence
+
+        try:
+            native = approval_evidence(db, settings, approval)
+            if native is not None:
+                if (
+                    sha256(bytes.fromhex(native["descriptor_hex"])).hexdigest()
+                    != approval.descriptor_hash
+                ):
+                    return False
+                verify(
+                    key.public_key_hex,
+                    approval.signature_hex,
+                    bytes.fromhex(native["signing_input_hex"]),
+                )
+                return True
+        except (ApiError, ValueError):
+            return False
     digest = sha256(canonical_bytes(approval.descriptor)).digest()
     if digest.hex() != approval.descriptor_hash:
         return False
@@ -104,7 +129,7 @@ def verify_release(
         if key is None:
             signature_ok = False
             continue
-        signature_ok &= signature_valid(approval, key)
+        signature_ok &= signature_valid(approval, key, db, settings)
         evidence.append(
             Evidence(
                 descriptor=Descriptor.model_validate(approval.descriptor),

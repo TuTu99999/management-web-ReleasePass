@@ -2,6 +2,12 @@
 
 ## Backend
 
+- APDU/role (02/12/2026) — Bridge có monitor chỉ đọc dành cho Admin, ghi TX/RX/SW/thời gian tại transport PC/SC/SDK, 500 lượt RAM, che PIN/cá nhân hóa/hồ sơ/ảnh trước buffer. Có lọc/tạm dừng/tải log đã che; không có API gửi APDU tùy ý. Đã bắt 45 lượt PC/SC thật trên thẻ gốc, PIN không lọt buffer, khóa v8/quota 96/counter 6 giữ nguyên. Backend 55/55 test đạt, gồm ma trận API role và Oracle native; Ruff/mypy/export OpenAPI đạt. Xem `docs/APDU_MONITOR.md`.
+
+- Đồng bộ nguồn (02/12/2026) — Đã chuyển 1.513 bản ghi/32 bảng sang DB riêng `releasepass_original`, ánh xạ 8 user/10 card/42 request/39 approval/28 deployment/6 APK, giữ chữ ký và quota thẻ v8 (96/sequence 1/counter 6). Bridge chuyển Windows PC/SC tới NVM gốc, không tái cấp thẻ. Có nâng hash mật khẩu cũ, mã hóa hồ sơ/lý do và khóa DPAPI. Backup 21h chuyển sang dump DB mới + NVM, mã hóa D/E và phục hồi DB thử. Xem `docs/ORIGINAL_SYNC.md`.
+
+- Tích hợp Oracle V3 (01/12/2026) — Đã nối backend với applet native qua namespace `/oracle`, codec đúng source thẻ, migration 0013, authority riêng, auth/PIN generation/rollover, grant/receipt/ledger, archive ACK, raw signing và bundle runner. Đã chạy hồi quy PostgreSQL thật và Oracle VM/NVM riêng; báo cáo cuối `.runtime/final-integration-tests.xml`. Thẻ demo riêng `appr1` nhận 20 lượt bằng PIN/ECC. Docker Desktop không chạy được nên dùng hướng dẫn dev-db của repo với PostgreSQL 17.11 sẵn có, cổng 55433. Backend 8001/bridge 8766/web 5173 đang chạy. Chưa nghiệm thu ADB thật hoặc hai VM thẻ duyệt đôi đồng thời, chưa migrate dữ liệu hay backup demo cũ. Xem `docs/ORACLE_INTEGRATION.md`.
+
 - B0 — Hoàn thành nền tảng FastAPI, migration PostgreSQL, định dạng lỗi, correlation ID, idempotency, audit AES-GCM, bảo trì và `GET /health`.
 - Kiểm tra B0 — Ruff và mypy pass. Pytest 8/8 trên PostgreSQL 16.16 thật. Alembic upgrade/check, CLI bảo trì và xuất OpenAPI đều pass.
 - Docker Compose đọc cấu hình thành công. Docker Desktop trả lỗi 500 khi khởi động dịch vụ, nên các kiểm tra database chạy trên PostgreSQL 16.16 tạm trên loopback.
@@ -20,6 +26,14 @@
 - Sửa sau review — Disable runner không còn khóa vĩnh viễn thiết bị có job STARTED/UNKNOWN và hủy job PREPARED của runner. Upload lại APK trùng hash không ghi đè tệp đang mở. Ruff, mypy, 31 test PostgreSQL 16 và export OpenAPI pass.
 
 ## Web
+
+- Sửa menu/role (02/12/2026) — Tách Quản trị/Nghiệp vụ theo vai trò/Theo dõi hệ thống. Admin thuần không có công cụ hoặc cảnh báo thẻ cá nhân; gõ đường dẫn thẻ/biên nhận/quota vẫn bị 403. Menu nghiệp vụ theo dự án; Admin thêm role nhận đúng quyền, không ngầm có role. Hồ sơ người không phải Approver không hiển thị thao tác thẻ. Lint/typecheck/build, 69 unit/component test và 40/40 E2E đạt, gồm menu/route với tám tài khoản mẫu và luồng nghiệp vụ toàn hệ thống. Không thêm gọi bridge hay PIN vào React. Vite mock trong Playwright chạy trực tiếp bằng Node để dừng sạch trên Windows, tránh giữ cổng 4173.
+
+- Đồng bộ dữ liệu thật (02/12/2026) — React dùng backend 8001 và tài khoản/ID gốc. Không thêm form PIN hoặc gọi bridge từ web; ký handoff sang client cục bộ. Đã sinh lại type OpenAPI; lint/typecheck/build và 66 bài test đạt. Backend đạt 40 bài test gồm applet Oracle, Alembic check không có sai lệch. Xem `docs/ORIGINAL_SYNC.md`.
+
+- Đồng bộ GitHub (02/12/2026) — Đã cập nhật main tới a26b452 (giao diện sidebar tối/vàng đồng, dashboard và font Be Vietnam Pro). Giữ nguyên các thay đổi tích hợp Oracle V3 và cấu hình proxy backend 8001; đã đối chiếu nội dung 39 file tích hợp với bản sao trước khi gộp. Lint/typecheck/build qua, 66/66 test web qua; đã kiểm tra trang đăng nhập mới trong trình duyệt và bật lại demo 5173, thẻ riêng vẫn còn 20 lượt. Bản sao Git stash trước cập nhật được giữ để phục hồi.
+
+- Tích hợp Oracle (01/12/2026) — Giữ React/TypeScript và UI hiện có, thêm VITE_BACKEND_PROXY để nối backend 8001 khi giữ demo cũ, sinh lại type từ OpenAPI. Lint/typecheck/build qua; 66 test qua. Đã kiểm tra đăng nhập và GET /me qua Vite proxy tới backend thật, không dùng mock. Web vẫn không nhập PIN/gọi bridge.
 
 - Phase 0 — Hoàn thành nền tảng React 18, TypeScript strict, Vite, Tailwind và shadcn/ui. Cấu hình router, TanStack Query, form, MSW, test và proxy `/api`.
 - OpenAPI B0 chỉ có health và schema lỗi. Đã sinh type và ghi hợp đồng tạm cho các endpoint nghiệp vụ trong `web/docs/API_ASSUMPTIONS.md`. Mock Phase 0 có health.

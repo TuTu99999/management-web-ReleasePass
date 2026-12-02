@@ -3,6 +3,7 @@ from app.models.approvals import Approval as Approval
 from app.models.cards import Card as Card
 from app.models.foundation import Base as Base
 from app.models.inventory import Artifact as Artifact
+from app.models.oracle import OracleCard as OracleCard
 from app.models.quota import QuotaGrant as QuotaGrant
 from app.models.release_controls import ApprovalGroup as ApprovalGroup
 from app.models.releases import ReleaseRequest as ReleaseRequest

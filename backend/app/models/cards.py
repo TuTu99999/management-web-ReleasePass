@@ -1,11 +1,12 @@
 from enum import StrEnum
 from typing import Literal
 
-from sqlalchemy import BigInteger, Enum, ForeignKey, Index, String, Text, UniqueConstraint, text
+from sqlalchemy import BigInteger, Enum, ForeignKey, Index, String, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.accounts import new_id
 from app.models.foundation import Base
+from app.security.fields import EncryptedText
 
 
 class CardStatus(StrEnum):
@@ -29,7 +30,7 @@ class Card(Base):
     status: Mapped[CardStatus] = mapped_column(Enum(CardStatus, name="card_status"))
     version: Mapped[int] = mapped_column(default=1)
     key_version: Mapped[int] = mapped_column(default=1)
-    revoked_reason: Mapped[str | None] = mapped_column(Text)
+    revoked_reason: Mapped[str | None] = mapped_column(EncryptedText("cards.revoked_reason"))
     revoked_at: Mapped[int | None] = mapped_column(BigInteger)
     revocation_synced_to_card_at: Mapped[int | None] = mapped_column(BigInteger)
     key_validity_days: Mapped[int]
@@ -80,13 +81,13 @@ class Profile(Base):
     __tablename__ = "profiles"
 
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
-    display_name: Mapped[str] = mapped_column(String(128))
+    display_name: Mapped[str] = mapped_column(EncryptedText("profiles.display_name"))
     employee_code: Mapped[str] = mapped_column(String(128), unique=True)
-    email: Mapped[str | None] = mapped_column(String(254))
-    department: Mapped[str | None] = mapped_column(String(128))
+    email: Mapped[str | None] = mapped_column(EncryptedText("profiles.email"))
+    department: Mapped[str | None] = mapped_column(EncryptedText("profiles.department"))
     profile_version: Mapped[int] = mapped_column(default=1)
     synced_at: Mapped[int | None] = mapped_column(BigInteger)
-    job_title: Mapped[str | None] = mapped_column(String(128))
+    job_title: Mapped[str | None] = mapped_column(EncryptedText("profiles.job_title"))
     photo: Mapped[bytes | None]
     photo_sha256: Mapped[str | None] = mapped_column(String(64))
     photo_content_type: Mapped[Literal["image/jpeg", "image/png"] | None] = mapped_column(

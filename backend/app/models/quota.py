@@ -1,12 +1,13 @@
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import BigInteger, Boolean, Enum, ForeignKey, SmallInteger, String, Text, text
+from sqlalchemy import BigInteger, Boolean, Enum, ForeignKey, SmallInteger, String, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.accounts import new_id
 from app.models.foundation import Base
+from app.security.fields import EncryptedText
 
 
 class GrantStatus(StrEnum):
@@ -36,7 +37,7 @@ class QuotaGrant(Base):
     owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
     granted_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
     amount: Mapped[str] = mapped_column(String(20))
-    reason: Mapped[str] = mapped_column(Text)
+    reason: Mapped[str] = mapped_column(EncryptedText("quota_grants.reason"))
     claim_expires_at: Mapped[int] = mapped_column(BigInteger)
     created_at: Mapped[int] = mapped_column(BigInteger)
     accepted_at: Mapped[int | None] = mapped_column(BigInteger)
@@ -45,7 +46,9 @@ class QuotaGrant(Base):
     operation_id: Mapped[str | None] = mapped_column(String(36), unique=True)
     ticket: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     ticket_signature_hex: Mapped[str | None] = mapped_column(String(160))
-    cancellation_reason: Mapped[str | None] = mapped_column(Text)
+    cancellation_reason: Mapped[str | None] = mapped_column(
+        EncryptedText("quota_grants.cancellation_reason")
+    )
 
 
 class QuotaTransaction(Base):

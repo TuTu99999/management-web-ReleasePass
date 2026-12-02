@@ -24,6 +24,7 @@ class PrepareGroupInput(Input):
 class ReportResult(StrEnum):
     SUCCEEDED = "SUCCEEDED"
     FAILED = "FAILED"
+    UNKNOWN = "UNKNOWN"
 
 
 class ReportInput(Input):
@@ -57,6 +58,27 @@ class DeviceDeployments(View):
     jobs: list[DeploymentView]
 
 
+class NativeEvidence(View):
+    approval_id: str
+    descriptor_hex: str
+    receipt_hex: str
+    signing_input_hex: str
+    public_key_hex: str
+
+
+class NativeTarget(View):
+    deployment_id: str
+    request_id: str
+    revision: int
+    project_id: str
+    environment_id: str
+    device_id: str
+    serial: str
+    action: str
+    expected_current_sha256: str | None
+    expected_current_version: str | None
+
+
 class Bundle(View):
     approval: ApprovalView | None
     approval_group: ApprovalGroupView | None = None
@@ -65,6 +87,8 @@ class Bundle(View):
     package_name: str
     version_code: str
     certificate_sha256: Digest
+    native_evidence: list[NativeEvidence] = Field(default_factory=list)
+    native_target: NativeTarget | None = None
 
 
 class History(View):

@@ -64,6 +64,9 @@ class RevokeInput(ReasonInput):
 
 class CompleteInput(Input):
     quota_receipt: BalanceReceipt | None = None
+    receipt_hex: Annotated[
+        str, StringConstraints(pattern=r"^(?:[a-fA-F0-9]{2}){1,1104}$")
+    ] | None = None
     sign_counter: Annotated[str, StringConstraints(pattern=r"^(0|[1-9][0-9]{0,19})$")]
     signature_hex: Signature
 

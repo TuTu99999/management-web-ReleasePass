@@ -4,7 +4,8 @@ import { Activity, Archive, ClipboardCheck, FileText, Folder, LayoutDashboard, L
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom'
 import { projectsApi } from '@/api/endpoints/phase-one'
-import { canManageUsers, canReadProject, hasAnyProjectRole } from '@/auth/permissions'
+import { canReadProject } from '@/auth/permissions'
+import { workspaceNavigation, type NavigationLink } from '@/auth/navigation'
 import { useSession } from '@/auth/session-context'
 import { features } from '@/config/features'
 import type { Me, Project, Role } from '@/types/phase-one'
@@ -36,30 +37,7 @@ export function WorkspaceLayout({ user }: { user: Me }) {
     if (routeProject) navigate(location.pathname.replace(`/${routeProject}/`, `/${id}/`))
   }
 
-  const mainLinks = [
-    { to: '/dashboard', label: 'Tổng quan', icon: LayoutDashboard },
-    ...(project ? [
-      { to: `/projects/${project.id}/artifacts`, label: 'Kho APK', icon: Package },
-      { to: `/projects/${project.id}/requests`, label: 'Yêu cầu phát hành', icon: FileText },
-      { to: '/deployments', label: 'Triển khai', icon: Activity },
-      { to: `/projects/${project.id}/history`, label: 'Lịch sử và rollback', icon: Archive },
-    ] : []),
-    ...(hasAnyProjectRole(user, 'APPROVER') ? [{ to: '/approvals/inbox', label: 'Hàng chờ duyệt', icon: ClipboardCheck }] : []),
-  ]
-  const accountLinks = [
-    { to: '/my-card', label: 'Thẻ của tôi', icon: ShieldCheck },
-    { to: '/my-receipts', label: 'Biên nhận đã lưu', icon: Archive },
-    { to: '/my-profile', label: 'Hồ sơ', icon: User },
-    ...(features.quota ? [{ to: '/my-quota', label: 'Hạn mức ký', icon: ClipboardCheck }] : []),
-  ]
-  const adminLinks = [
-    { to: '/admin/users', label: 'Người dùng', icon: Users },
-    { to: '/admin/projects', label: 'Dự án và phân quyền', icon: Folder },
-    { to: '/admin/cards', label: 'Thẻ và chính sách', icon: ShieldCheck },
-    { to: '/admin/environments', label: 'Môi trường và runner', icon: Activity },
-    { to: '/admin/audit', label: 'Audit', icon: FileText },
-    ...(features.quotaGrants ? [{ to: '/admin/quota-grants', label: 'Cấp hạn mức', icon: ClipboardCheck }] : []),
-  ]
+  const navigation = workspaceNavigation(user, project?.id, features)
 
   const roleLabel = describeRole(user, project?.id)
 
@@ -77,9 +55,7 @@ export function WorkspaceLayout({ user }: { user: Me }) {
           </span>
         </NavLink>
         <nav aria-label="Điều hướng chính" className="space-y-5">
-          <NavGroup links={mainLinks} />
-          <NavGroup title="Tài khoản" links={accountLinks} />
-          {canManageUsers(user) && <NavGroup title="Quản trị" links={adminLinks} />}
+          {navigation.map(group => <NavGroup key={group.title} title={group.title} links={group.links} />)}
         </nav>
         <div className="mt-auto hidden rounded-2xl border border-[#2a2824] bg-[#1a1917] p-5 md:block">
           <div aria-hidden="true" className="flex h-20 flex-col justify-between rounded-xl border border-[#34312c] bg-[#23211e] p-3">
@@ -142,19 +118,25 @@ function initials(username: string) {
   return letters.toUpperCase()
 }
 
-function NavGroup({ title, links }: { title?: string; links: { to: string; label: string; icon: typeof Activity }[] }) {
+const navigationIcons = { dashboard: LayoutDashboard, profile: User, users: Users, projects: Folder,
+  cards: ShieldCheck, deployments: Activity, audit: FileText, quota: ClipboardCheck,
+  artifacts: Package, requests: FileText, history: Archive, approvals: ClipboardCheck, receipts: Archive }
+
+function NavGroup({ title, links }: { title: string; links: NavigationLink[] }) {
   return (
     <div>
       {title && <p className="px-3 pb-2 text-[11px] font-bold tracking-[0.08em] text-sidebar-muted uppercase">{title}</p>}
       <ul className="flex flex-wrap gap-1 md:flex-col">
-        {links.map(({ to, label, icon: Icon }) => <li key={to}>
+        {links.map(({ to, label, icon }) => {
+          const Icon = navigationIcons[icon]
+          return <li key={to}>
           <NavLink to={to} end className={({ isActive }) =>
             `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition-colors ${isActive
               ? 'bg-accent font-bold text-accent-foreground'
               : 'font-medium text-sidebar-foreground hover:bg-sidebar-hover hover:text-[#f3efe8]'}`}>
             <Icon aria-hidden="true" size={18} className="shrink-0" /> {label}
           </NavLink>
-        </li>)}
+        </li>})}
       </ul>
     </div>
   )

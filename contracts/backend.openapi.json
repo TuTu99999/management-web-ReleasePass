@@ -6786,6 +6786,1432 @@
           }
         }
       }
+    },
+    "/oracle/me/profile": {
+      "put": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "Sync Card Profile",
+        "operationId": "sync_card_profile_oracle_me_profile_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardProfile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Sync Card Profile Oracle Me Profile Put"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/oracle/me": {
+      "get": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "Oracle Me",
+        "operationId": "oracle_me_oracle_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Oracle Me Oracle Me Get"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/oracle/cards/{card_id}": {
+      "get": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "Oracle Card",
+        "operationId": "oracle_card_oracle_cards__card_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Card Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Oracle Card Oracle Cards  Card Id  Get"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oracle/cards/enrollments": {
+      "post": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "Enroll Prepare",
+        "operationId": "enroll_prepare_oracle_cards_enrollments_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollmentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Enroll Prepare Oracle Cards Enrollments Post"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/oracle/cards/enrollments/{enrollment_id}/complete": {
+      "post": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "Enroll Complete",
+        "operationId": "enroll_complete_oracle_cards_enrollments__enrollment_id__complete_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "enrollment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Enrollment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonalizationProof"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Enroll Complete Oracle Cards Enrollments  Enrollment Id  Complete Post"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oracle/cards/{card_id}/pin-state-challenges": {
+      "post": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "Pin Prepare",
+        "operationId": "pin_prepare_oracle_cards__card_id__pin_state_challenges_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Card Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Pin Prepare Oracle Cards  Card Id  Pin State Challenges Post"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oracle/cards/{card_id}/pin-state-challenges/{challenge_id}/complete": {
+      "post": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "Pin Complete",
+        "operationId": "pin_complete_oracle_cards__card_id__pin_state_challenges__challenge_id__complete_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Card Id"
+            }
+          },
+          {
+            "name": "challenge_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Challenge Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PinProof"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Pin Complete Oracle Cards  Card Id  Pin State Challenges  Challenge Id  Complete Post"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oracle/cards/{card_id}/auth-challenges": {
+      "post": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "Auth Prepare",
+        "operationId": "auth_prepare_oracle_cards__card_id__auth_challenges_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Card Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Auth Prepare Oracle Cards  Card Id  Auth Challenges Post"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oracle/card-auth-challenges/{challenge_id}/complete": {
+      "post": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "Auth Complete",
+        "operationId": "auth_complete_oracle_card_auth_challenges__challenge_id__complete_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "challenge_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Challenge Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Proof"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Auth Complete Oracle Card Auth Challenges  Challenge Id  Complete Post"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oracle/cards/{card_id}/access": {
+      "get": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "Card Access",
+        "operationId": "card_access_oracle_cards__card_id__access_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Card Id"
+            }
+          },
+          {
+            "name": "X-Card-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "X-Card-Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Card Access Oracle Cards  Card Id  Access Get"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oracle/cards/{card_id}/sessions/end": {
+      "post": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "End Session",
+        "operationId": "end_session_oracle_cards__card_id__sessions_end_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Card Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "title": "Response End Session Oracle Cards  Card Id  Sessions End Post"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oracle/cards/{card_id}/operation-grants": {
+      "post": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "Operation Grant",
+        "operationId": "operation_grant_oracle_cards__card_id__operation_grants_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Card Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OperationGrant"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Operation Grant Oracle Cards  Card Id  Operation Grants Post"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oracle/cards/{card_id}/key-rotations": {
+      "post": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "Rotation Prepare",
+        "operationId": "rotation_prepare_oracle_cards__card_id__key_rotations_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Card Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Rotation Prepare Oracle Cards  Card Id  Key Rotations Post"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oracle/cards/{card_id}/key-rotations/{rotation_id}/complete": {
+      "post": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "Rotation Complete",
+        "operationId": "rotation_complete_oracle_cards__card_id__key_rotations__rotation_id__complete_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Card Id"
+            }
+          },
+          {
+            "name": "rotation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rotation Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RotationProof"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Rotation Complete Oracle Cards  Card Id  Key Rotations  Rotation Id  Complete Post"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oracle/cards/{card_id}/quota": {
+      "get": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "Quota",
+        "operationId": "quota_oracle_cards__card_id__quota_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Card Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Quota Oracle Cards  Card Id  Quota Get"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oracle/cards/{card_id}/quota-grants": {
+      "get": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "Quota Grants",
+        "operationId": "quota_grants_oracle_cards__card_id__quota_grants_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Card Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "title": "Response Quota Grants Oracle Cards  Card Id  Quota Grants Get"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oracle/quota-grants/{grant_id}/claim-challenges": {
+      "post": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "Quota Challenge",
+        "operationId": "quota_challenge_oracle_quota_grants__grant_id__claim_challenges_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "grant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Grant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuotaChallenge"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Quota Challenge Oracle Quota Grants  Grant Id  Claim Challenges Post"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oracle/cards/{card_id}/quota-receipts": {
+      "post": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "Receipt Record",
+        "operationId": "receipt_record_oracle_cards__card_id__quota_receipts_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Card Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RawReceipt"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Receipt Record Oracle Cards  Card Id  Quota Receipts Post"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oracle/cards/{card_id}/receipt-archives": {
+      "post": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "Archive",
+        "operationId": "archive_oracle_cards__card_id__receipt_archives_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Card Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Archive"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Archive Oracle Cards  Card Id  Receipt Archives Post"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oracle/signing-challenges/{challenge_id}": {
+      "get": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "Challenge Get",
+        "operationId": "challenge_get_oracle_signing_challenges__challenge_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "challenge_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Challenge Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Challenge Get Oracle Signing Challenges  Challenge Id  Get"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oracle/signing-challenges/{challenge_id}/card-ticket": {
+      "post": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "Challenge Ticket",
+        "operationId": "challenge_ticket_oracle_signing_challenges__challenge_id__card_ticket_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "challenge_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Challenge Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Challenge Ticket Oracle Signing Challenges  Challenge Id  Card Ticket Post"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oracle/signing-challenges/{challenge_id}/complete": {
+      "post": {
+        "tags": [
+          "Oracle V3"
+        ],
+        "summary": "Challenge Complete",
+        "operationId": "challenge_complete_oracle_signing_challenges__challenge_id__complete_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "challenge_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Challenge Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -7018,6 +8444,26 @@
           "revoked_by"
         ],
         "title": "ApprovalView"
+      },
+      "Archive": {
+        "properties": {
+          "receipts_hex": {
+            "items": {
+              "type": "string",
+              "pattern": "^(?:[0-9a-fA-F]{2}){1,1104}$"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Receipts Hex"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "receipts_hex"
+        ],
+        "title": "Archive"
       },
       "ArchiveInput": {
         "properties": {
@@ -7280,6 +8726,23 @@
             "type": "string",
             "pattern": "^[0-9a-fA-F]{64}$",
             "title": "Certificate Sha256"
+          },
+          "native_evidence": {
+            "items": {
+              "$ref": "#/components/schemas/NativeEvidence"
+            },
+            "type": "array",
+            "title": "Native Evidence"
+          },
+          "native_target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NativeTarget"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -7352,6 +8815,40 @@
           "expires_at"
         ],
         "title": "CardKeyView"
+      },
+      "CardProfile": {
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "employee_code": {
+            "type": "string",
+            "title": "Employee Code"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email",
+            "default": ""
+          },
+          "department": {
+            "type": "string",
+            "title": "Department",
+            "default": ""
+          },
+          "job_title": {
+            "type": "string",
+            "title": "Job Title",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "display_name",
+          "employee_code"
+        ],
+        "title": "CardProfile"
       },
       "CardStatus": {
         "type": "string",
@@ -7695,6 +9192,18 @@
                 "type": "null"
               }
             ]
+          },
+          "receipt_hex": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:[a-fA-F0-9]{2}){1,1104}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Hex"
           },
           "sign_counter": {
             "type": "string",
@@ -9130,6 +10639,144 @@
         ],
         "title": "NamedInput"
       },
+      "NativeEvidence": {
+        "properties": {
+          "approval_id": {
+            "type": "string",
+            "title": "Approval Id"
+          },
+          "descriptor_hex": {
+            "type": "string",
+            "title": "Descriptor Hex"
+          },
+          "receipt_hex": {
+            "type": "string",
+            "title": "Receipt Hex"
+          },
+          "signing_input_hex": {
+            "type": "string",
+            "title": "Signing Input Hex"
+          },
+          "public_key_hex": {
+            "type": "string",
+            "title": "Public Key Hex"
+          }
+        },
+        "type": "object",
+        "required": [
+          "approval_id",
+          "descriptor_hex",
+          "receipt_hex",
+          "signing_input_hex",
+          "public_key_hex"
+        ],
+        "title": "NativeEvidence"
+      },
+      "NativeTarget": {
+        "properties": {
+          "deployment_id": {
+            "type": "string",
+            "title": "Deployment Id"
+          },
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "environment_id": {
+            "type": "string",
+            "title": "Environment Id"
+          },
+          "device_id": {
+            "type": "string",
+            "title": "Device Id"
+          },
+          "serial": {
+            "type": "string",
+            "title": "Serial"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "expected_current_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Current Sha256"
+          },
+          "expected_current_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Current Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "deployment_id",
+          "request_id",
+          "revision",
+          "project_id",
+          "environment_id",
+          "device_id",
+          "serial",
+          "action",
+          "expected_current_sha256",
+          "expected_current_version"
+        ],
+        "title": "NativeTarget"
+      },
+      "OperationGrant": {
+        "properties": {
+          "nonce_hex": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "title": "Nonce Hex"
+          },
+          "operation": {
+            "type": "integer",
+            "title": "Operation"
+          },
+          "payload_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "title": "Payload Sha256"
+          },
+          "key_version": {
+            "type": "integer",
+            "maximum": 65535.0,
+            "minimum": 1.0,
+            "title": "Key Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nonce_hex",
+          "operation",
+          "payload_sha256",
+          "key_version"
+        ],
+        "title": "OperationGrant"
+      },
       "Page_GrantView_": {
         "properties": {
           "items": {
@@ -9214,6 +10861,34 @@
         ],
         "title": "Page[TransactionView]"
       },
+      "PersonalizationProof": {
+        "properties": {
+          "signature_hex": {
+            "type": "string",
+            "pattern": "^(?:[a-fA-F0-9]{2}){8,80}$",
+            "title": "Signature Hex"
+          },
+          "public_key_hex": {
+            "type": "string",
+            "pattern": "^04[a-fA-F0-9]{128}$",
+            "title": "Public Key Hex"
+          },
+          "applet_version": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 3.0,
+            "title": "Applet Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "signature_hex",
+          "public_key_hex",
+          "applet_version"
+        ],
+        "title": "PersonalizationProof"
+      },
       "PinPolicy": {
         "properties": {
           "pin_validity_days": {
@@ -9229,6 +10904,28 @@
           "pin_validity_days"
         ],
         "title": "PinPolicy"
+      },
+      "PinProof": {
+        "properties": {
+          "signature_hex": {
+            "type": "string",
+            "pattern": "^(?:[a-fA-F0-9]{2}){8,80}$",
+            "title": "Signature Hex"
+          },
+          "generation": {
+            "type": "integer",
+            "maximum": 4294967295.0,
+            "minimum": 0.0,
+            "title": "Generation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "signature_hex",
+          "generation"
+        ],
+        "title": "PinProof"
       },
       "PolicyInput": {
         "properties": {
@@ -9545,6 +11242,61 @@
         ],
         "title": "ProjectView"
       },
+      "Proof": {
+        "properties": {
+          "signature_hex": {
+            "type": "string",
+            "pattern": "^(?:[a-fA-F0-9]{2}){8,80}$",
+            "title": "Signature Hex"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "signature_hex"
+        ],
+        "title": "Proof"
+      },
+      "QuotaChallenge": {
+        "properties": {
+          "nonce_hex": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "title": "Nonce Hex"
+          },
+          "balance": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})$",
+            "title": "Balance"
+          },
+          "grant_sequence": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})$",
+            "title": "Grant Sequence"
+          },
+          "sign_counter": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})$",
+            "title": "Sign Counter"
+          },
+          "key_version": {
+            "type": "integer",
+            "maximum": 65535.0,
+            "minimum": 1.0,
+            "title": "Key Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nonce_hex",
+          "balance",
+          "grant_sequence",
+          "sign_counter",
+          "key_version"
+        ],
+        "title": "QuotaChallenge"
+      },
       "QuotaView": {
         "properties": {
           "card_id": {
@@ -9582,6 +11334,21 @@
           "sync_status"
         ],
         "title": "QuotaView"
+      },
+      "RawReceipt": {
+        "properties": {
+          "receipt_hex": {
+            "type": "string",
+            "pattern": "^(?:[0-9a-fA-F]{2}){1,1104}$",
+            "title": "Receipt Hex"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "receipt_hex"
+        ],
+        "title": "RawReceipt"
       },
       "ReasonInput": {
         "properties": {
@@ -10039,7 +11806,8 @@
         "type": "string",
         "enum": [
           "SUCCEEDED",
-          "FAILED"
+          "FAILED",
+          "UNKNOWN"
         ],
         "title": "ReportResult"
       },
@@ -10233,6 +12001,39 @@
           "reason"
         ],
         "title": "RollbackDraftV2"
+      },
+      "RotationProof": {
+        "properties": {
+          "ticket_hex": {
+            "type": "string",
+            "pattern": "^(?:[0-9a-fA-F]{2}){1,1024}$",
+            "title": "Ticket Hex"
+          },
+          "public_key_hex": {
+            "type": "string",
+            "pattern": "^04[a-fA-F0-9]{128}$",
+            "title": "Public Key Hex"
+          },
+          "old_signature_hex": {
+            "type": "string",
+            "pattern": "^(?:[a-fA-F0-9]{2}){8,80}$",
+            "title": "Old Signature Hex"
+          },
+          "new_signature_hex": {
+            "type": "string",
+            "pattern": "^(?:[a-fA-F0-9]{2}){8,80}$",
+            "title": "New Signature Hex"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ticket_hex",
+          "public_key_hex",
+          "old_signature_hex",
+          "new_signature_hex"
+        ],
+        "title": "RotationProof"
       },
       "RunnerBinding": {
         "properties": {
